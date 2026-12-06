@@ -173,7 +173,7 @@ import {CtesService} from '../../services/ctes.service';
                                     <div class="input-group-append">
                                         <button class="btn btn-outline-dark" type="button"
                                                 (click)="buscarPaciente(false, 'perNombresInput')"
-                                                title="Presiona este botón para buscar el paciente por numero de cédula, ruc o pasaporte ">
+                                                title="Presiona este botón para buscar el referente por numero de cédula, ruc o pasaporte ">
                                             <span class="fa-solid fa-magnifying-glass"></span>
                                         </button>
                                     </div>

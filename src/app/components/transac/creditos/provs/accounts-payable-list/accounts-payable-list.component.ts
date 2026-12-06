@@ -8,6 +8,7 @@ import {Table} from 'primeng/table';
 import {AbonoService} from 'src/app/services/abono.service';
 import {CtesService} from '../../../../../services/ctes.service';
 import {NumberService} from '../../../../../services/number.service';
+import {BilleteramovService} from '../../../../../services/billeteramov.service';
 
 @Component({
     selector: 'app-accounts-payable-list',
@@ -20,7 +21,8 @@ export class AccountsPayableListComponent extends BaseComponent implements OnIni
 
     form: any = {
         desde: new Date(),
-        hasta: new Date()
+        hasta: new Date(),
+        cta_codigo_billetera_debitar: 0
     };
 
     proveedores: any[] = [];
@@ -39,6 +41,8 @@ export class AccountsPayableListComponent extends BaseComponent implements OnIni
     totalRecords = 0;
     isLoading = false;
     isDownloading = false;
+    showDialogTransaccion = false;
+    cuentasformov = [];
 
     protected readonly Math = Math;
 
@@ -48,6 +52,7 @@ export class AccountsPayableListComponent extends BaseComponent implements OnIni
                 private personaService: PersonaService,
                 private creditoService: CreditoService,
                 private fechasService: FechasService,
+                private billeteraServ: BilleteramovService,
                 private abonosService: AbonoService) {
         super();
     }
@@ -162,9 +167,34 @@ export class AccountsPayableListComponent extends BaseComponent implements OnIni
         }
     }*/
 
+    showModal(){
+        this.abonosService.getFormAbonoCreditosProvs().subscribe(res => {
+            if (res.status === 200) {
+                this.cuentasformov = res.billeterasformov;
+                this.form.cta_codigo_billetera_debitar = res.cta_codigo_billetera_debitar;
+                this.showDialogTransaccion = true;
+            }
+            else{
+                this.swalService.fireToastError(res.msg);
+            }
+        });
+    }
+
+    hideModal(){
+        this.showDialogTransaccion = false;
+    }
+
     gotoCreate() {
         const items = this.selectedRows.size > 0 ? Array.from(this.selectedRows) : [];
-        this.swalService.fireDialog(this.ctes.msgConfirmCreateAboFromVenta, '').then(confirm => {
+        const cuentaSeleccionada = this.cuentasformov.find((cuenta: any) =>
+            cuenta.ic_id === this.form.cta_codigo_billetera_debitar);
+        if (!cuentaSeleccionada) {
+            this.swalService.fireToastError('Seleccione una cuenta válida para efectuar el pago');
+            return;
+        }
+
+        const mensaje = `¿Confirma que desea realizar abonos a los proveedores con las ventas seleccionadas utilizando la cuenta «${cuentaSeleccionada.bil_nombre}» para efectuar el pago?`;
+        this.swalService.fireDialog(mensaje, '').then(confirm => {
             if (confirm.value) {
                 let from = '';
                 let to = '';
@@ -174,8 +204,9 @@ export class AccountsPayableListComponent extends BaseComponent implements OnIni
                 if (this.form.hasta) {
                     to = this.fechasService.formatDate(this.form.hasta);
                 }
-                const formdata = {from, to, items};
+                const formdata = {from, to, items, cta_codigo_billetera_debitar: this.form.cta_codigo_billetera_debitar};
                 this.abonosService.abonarCreditosProvs(formdata).subscribe(res => {
+                    this.hideModal();
                     if (res.status === 200) {
                         this.swalService.fireToastSuccess(res.msg);
                         this.loadData();
@@ -264,4 +295,6 @@ export class AccountsPayableListComponent extends BaseComponent implements OnIni
     exportToExcel() {
         this.loadDataToExport(this.exportDataToExcel);
     }*/
+
+
 }

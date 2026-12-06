@@ -26,6 +26,11 @@
   }
 }
 
+.billeteras-list-container {
+  height: 180px;
+  overflow-y: auto;
+}
+
 :host ::ng-deep {
   .p-datatable {
     .p-datatable-header {
