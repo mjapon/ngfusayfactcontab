@@ -1,4 +1,4 @@
-<div>
+<div *ngIf="showTitle">
     <h4>Nueva {{titulo}}</h4>
 </div>
 <div *ngIf="isLoading">
@@ -62,6 +62,7 @@
                                             <p-dropdown [options]="cuentasforcred" optionLabel="codnombre"
                                                         id="tipoInput_{{i}}"
                                                         inputId="tipoInput_{{i}}"
+                                                        appendTo="body"
                                                         filter="true"
                                                         optionValue="ic_id"
                                                         placeholder="Seleccione el motivo de la {{titulo}}"

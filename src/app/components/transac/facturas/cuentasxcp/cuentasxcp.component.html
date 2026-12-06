@@ -19,7 +19,7 @@
             </button>
         </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
         <p-dropdown [options]="tipospagos"
                     filter="false"
                     placeholder="Tipo de búsqueda"
@@ -27,13 +27,19 @@
                     (onChange)="onTipoBusquedaChange()"
                     [(ngModel)]="tipopago"></p-dropdown>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div appShadowBg class="alert alert-info" role="alert" *ngIf="grid.data && grid.data.length>0">
             <span>Total saldo pendiente:</span>
             <span class="ms-3 fw-bolder text-success">{{ totales.saldopend|number:'.2' }}</span>
         </div>
     </div>
+    <div class="col-md-2">        
+        <button class="btn btn-outline-primary" [title]="titleCreateButton" type="button" (click)="showCreateModal()">
+            <i class="fa-solid fa-plus"></i> Crear
+        </button>        
+    </div>
 </div>
+
 <div>
     <p-table *ngIf="grid" [value]="grid.data" [paginator]="true" [rows]="12" selectionMode="single"
              [(selection)]="selectedItem"
@@ -137,3 +143,45 @@
                         (evDeudaChange)="onDeudasChange($event)" (evCerrar)="hideDetCredito()"></app-abonosview>
     </p-dialog>
 </div>
+
+<p-dialog *ngIf="isShowCreateModal" [header]="'Crear cuenta ' + (tipo === 1 ? 'por cobrar' : 'por pagar')"
+          [modal]="true" [style]="{width: '80vw'}" [baseZIndex]="11" [(visible)]="isShowCreateModal">
+    <p-steps [model]="createSteps" [activeIndex]="createStep" [readonly]="false"
+             (activeIndexChange)="onStepChange($event)"></p-steps>
+
+    <div *ngIf="createStep === 0 && !showNuevoReferente">
+        <div class="alert alert-info">
+            <i class="fa-solid fa-circle-info my-3 fs-3"></i>
+            Busque el referente por nombres o número de cédula. Si no lo encuentra haga clic en el
+            botón Nuevo.
+        </div>
+        <div class="row align-items-start">
+            <div class="col-md-10">
+                <app-buscaref [form]="formautoref"
+                              [showlugres]="false"
+                              [stylevalidinvalid]="false"
+                              [autofocus]="true"
+                              (evOnSelectRef)="onReferenteSeleccionado($event)"
+                              (evOnClearRef)="onReferenteLimpiado()">
+                </app-buscaref>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="button" class="btn btn-outline-primary" (click)="mostrarNuevoReferente()">
+                    <i class="fa-solid fa-plus"></i> Nuevo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <app-datosref *ngIf="createStep === 0 && showNuevoReferente"
+                  [codPaciente]="codrefCreate" [datosmedicos]="false"
+                  (pacienteSaved)="onReferenteSaved($event)"
+                  (creacionCancelada)="closeCreateModal()"></app-datosref>
+
+    <div *ngIf="createStep === 1" class="alert alert-info py-2 mb-3">
+        Nueva cuenta {{tipo === 1 ? 'por cobrar' : 'por pagar'}} para {{nombreReferenteSeleccionado}}
+    </div>
+    <app-credrefform *ngIf="createStep === 1" [tipo]="tipo" [codref]="codrefCreate" [showTitle]="false"
+                     (evDeudaCreada)="onCuentaCreada()"
+                     (evCancelar)="closeCreateModal()"></app-credrefform>
+</p-dialog>

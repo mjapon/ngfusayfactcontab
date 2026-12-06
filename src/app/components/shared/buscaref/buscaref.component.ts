@@ -11,6 +11,7 @@ import {DomService} from '../../../services/dom.service';
             <div class="p-fluid {{form?.referente?.per_id>0?'col-sm-11':'col-sm-12'}}">
                 <p-autoComplete [(ngModel)]="form.referente"
                                 [suggestions]="personFiltered"
+                                appendTo="body"
                                 [disabled]="disabled"
                                 emptyMessage="Ninguna coincidencia encontrada"
                                 (completeMethod)="findRefs($event)" optionLabel="nomapel"

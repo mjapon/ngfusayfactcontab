@@ -7,6 +7,8 @@ import {TableLazyLoadEvent} from 'primeng/table';
 import {ExcelUtilService} from '../../../../services/utils/excelutil.service';
 import {ExportgridService} from '../../../../services/exportgrid.service';
 import {SwalService} from '../../../../services/swal.service';
+import {MenuItem} from 'primeng/api';
+import {PersonaService} from '../../../../services/persona.service';
 
 @Component({
     selector: 'app-cuentasxcp',
@@ -16,6 +18,7 @@ import {SwalService} from '../../../../services/swal.service';
 export class CuentasxcpComponent implements OnInit {
     @Input() tipo: number;
     title: any;
+    titleCreateButton = '';
     filtro: string;
     isLoading: boolean;
     grid: any = {};
@@ -33,6 +36,16 @@ export class CuentasxcpComponent implements OnInit {
     tipopago = 1; // 0-todos, 1-con saldo pendiente, 2-pagados en su totalidad
     tipospagos = [];
     isDownloading = false;
+    isShowCreateModal = false;
+    createStep = 0;
+    codrefCreate = 0;
+    referenteSeleccionado: any = null;
+    showNuevoReferente = false;
+    formautoref: any = {};
+    createSteps: MenuItem[] = [
+        {label: 'Datos del referente'},
+        {label: 'Datos de la cuenta por cobrar', disabled: true}
+    ];
     protected readonly Math = Math;
 
     constructor(private creditoService: CreditoService,
@@ -40,6 +53,7 @@ export class CuentasxcpComponent implements OnInit {
                 private excelService: ExcelUtilService,
                 private gridService: ExportgridService,
                 private swalService: SwalService,
+                private personaService: PersonaService,
                 private domService: DomService,
                 private route: ActivatedRoute) {
         
@@ -48,8 +62,11 @@ export class CuentasxcpComponent implements OnInit {
 
     ngOnInit(): void {
         this.title = 'Cuentas por cobrar';
+        this.titleCreateButton = 'Crear cuenta por cobrar';        
         if (this.tipo === 2) {
             this.title = 'Cuentas por pagar';
+            this.titleCreateButton = 'Crear cuenta por pagar';
+            this.createSteps[1].label = 'Datos de la cuenta por pagar';
         }
         this.filtro = '';
         this.isLoading = true;
@@ -126,6 +143,94 @@ export class CuentasxcpComponent implements OnInit {
 
     onDeudasChange($event: any) {
         this.listar();
+    }
+
+    showCreateModal() {
+        this.codrefCreate = 0;
+        this.referenteSeleccionado = null;
+        this.createStep = 0;
+        this.setAccountStepEnabled(false);
+        this.showNuevoReferente = false;
+        this.formautoref = {};
+        this.isShowCreateModal = true;
+    }
+
+    onStepChange(step: number) {
+        if (step === 1 && !this.codrefCreate) {
+            return;
+        }
+
+        this.createStep = step;
+    }
+
+    onReferenteSeleccionado(referente: any) {
+        if (!referente || !referente.per_id) {
+            return;
+        }
+
+        this.codrefCreate = referente.per_id;
+        this.referenteSeleccionado = referente;
+        this.setAccountStepEnabled(true);
+        this.onStepChange(1);
+        this.showNuevoReferente = true;
+    }
+
+    onReferenteLimpiado() {
+        this.codrefCreate = 0;
+        this.referenteSeleccionado = null;
+        this.setAccountStepEnabled(false);
+    }
+
+    mostrarNuevoReferente() {
+        this.codrefCreate = 0;
+        this.referenteSeleccionado = null;
+        this.setAccountStepEnabled(false);
+        this.showNuevoReferente = true;
+    }
+
+    onReferenteSaved(codref: number) {
+        if (!codref) {
+            this.swalService.fireToastError('No se pudo identificar el referente guardado');
+            return;
+        }
+
+        this.personaService.buscarPorCodfull(codref).subscribe(res => {
+            if (res.status !== 200 || !res.persona) {
+                this.swalService.fireToastError('No se pudieron cargar los datos del referente guardado');
+                return;
+            }
+
+            this.codrefCreate = codref;
+            this.referenteSeleccionado = res.persona;
+            this.setAccountStepEnabled(true);
+            this.onStepChange(1);
+        }, () => {
+            this.swalService.fireToastError('No se pudieron cargar los datos del referente guardado');
+        });
+    }
+
+    get nombreReferenteSeleccionado(): string {
+        if (!this.referenteSeleccionado) {
+            return '';
+        }
+
+        return this.referenteSeleccionado.nomapel ||
+            [this.referenteSeleccionado.per_nombres, this.referenteSeleccionado.per_apellidos]
+                .filter(Boolean).join(' ');
+    }
+
+    private setAccountStepEnabled(enabled: boolean) {
+        this.createSteps = this.createSteps.map((step, index) =>
+            index === 1 ? {...step, disabled: !enabled} : step);
+    }
+
+    onCuentaCreada() {
+        this.isShowCreateModal = false;
+        this.listar();
+    }
+
+    closeCreateModal() {
+        this.isShowCreateModal = false;
     }
 
     clear() {

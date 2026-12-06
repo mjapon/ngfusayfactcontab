@@ -27,7 +27,7 @@ import {CtesService} from '../../services/ctes.service';
         <div>
             <div *ngIf="!editando" class="ms-2">
                 <div class="row">
-                    <div class="col-md-4 d-flex flex-column">
+                    <div class="col-md-5 d-flex flex-column">
                         <div class="d-flex flex-column mt-2">
                             <span class="text-muted">
                                 Ci/RUC/Pasaporte:
@@ -97,7 +97,7 @@ import {CtesService} from '../../services/ctes.service';
                             </span>
                         </div>
                     </div>
-                    <div class="col-md-4 d-flex flex-column">
+                    <div class="col-md-5 d-flex flex-column">
                         <div class="d-flex flex-column mt-2">
                             <span class="text-muted">
                                 Lugar de residencia:
@@ -147,8 +147,8 @@ import {CtesService} from '../../services/ctes.service';
                             </span>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="mt-3">
+                    <div class="col-md-2">
+                        <div class="d-grid gap-2 mt-3">
                             <button class="btn btn-outline-dark" (click)="editar()">
                                 <i class="fa fa-edit"></i> Editar
                             </button>
@@ -339,15 +339,19 @@ import {CtesService} from '../../services/ctes.service';
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="mt-1 d-flex justify-content-center">
-                    <button class="btn btn-outline-primary" (click)="guardaDatosPaciente()">
-                        <i class="fa-solid fa-floppy-disk"></i> Guardar
-                    </button>
-                    <button class="ms-4 btn btn-outline-primary" (click)="cancelarRegistro()"
-                            *ngIf="codPaciente===0 || editando">
-                        <i class="fa-solid fa-xmark"></i> Cancelar
-                    </button>
+                    <div class="col-md-2">
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="button" class="btn btn-outline-primary"
+                                    (click)="guardaDatosPaciente()">
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar
+                            </button>
+                            <button type="button" class="btn btn-outline-dark"
+                                    (click)="cancelarRegistro()"
+                                    *ngIf="codPaciente===0 || editando">
+                                <i class="fa-solid fa-xmark"></i> Cancelar
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

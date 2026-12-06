@@ -15,6 +15,7 @@ import {CtesService} from '../../../../../services/ctes.service';
 export class CredrefformComponent implements OnInit, OnChanges {
     @Input() tipo: number;
     @Input() codref: number;
+    @Input() showTitle = true;
     titulo = '';
     isLoading = false;
     form: any = {};
